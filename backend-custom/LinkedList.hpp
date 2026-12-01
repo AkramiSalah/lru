@@ -1,6 +1,8 @@
 #pragma once
 #include <cstdint>
 #include "BlockPool.hpp"
+#include <stdexcept>
+#include <string>
 
 class LinkedList{
 public:
@@ -49,9 +51,19 @@ private:
     uint32_t m_headSentinelIndex;
     uint32_t m_tailSentinelIndex;
     BlockPool<Node> m_blockPool;
+
+    static uint32_t checkedPoolSize(uint32_t capacity) {
+        if (capacity == 0) {
+            throw std::invalid_argument("capacity must be greater than 0");
+        }
+        if (capacity > BlockPool<Node>::MAX_CAPACITY - 2) {
+            throw std::invalid_argument("capacity exceeds maximum supported size which is " + std::to_string(BlockPool<Node>::MAX_CAPACITY - 2));
+        }
+        return capacity + 2;
+    }
 };
 
-inline LinkedList::LinkedList(uint32_t capacity) : m_blockPool(capacity + 2){
+inline LinkedList::LinkedList(uint32_t capacity) : m_blockPool(checkedPoolSize(capacity)){
     m_headSentinelIndex = m_blockPool.allocBlock();
     m_tailSentinelIndex = m_blockPool.allocBlock();
 
